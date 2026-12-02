@@ -1,0 +1,13 @@
+---
+import { profile } from '../data/profile';
+import SectionHeading from './SectionHeading.astro';
+---
+
+<section id="a-propos" class="py-20 sm:py-24">
+  <div class="container-page grid gap-10 lg:grid-cols-[1fr_1.4fr]">
+    <SectionHeading index="01" eyebrow="À propos" title="De la recherche en NLP aux systèmes d’IA en production." />
+    <div class="space-y-5 text-lg leading-relaxed text-muted text-pretty" data-reveal>
+      {profile.about.map((p) => <p>{p}</p>)}
+    </div>
+  </div>
+</section>

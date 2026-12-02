@@ -1,0 +1,29 @@
+---
+import { getCollection } from 'astro:content';
+import SectionHeading from './SectionHeading.astro';
+
+const groups = (await getCollection('skills')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<section id="competences" class="py-20 sm:py-24">
+  <div class="container-page">
+    <SectionHeading index="04" eyebrow="Compétences" title="Stack technique" />
+
+    <div class="grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+      {
+        groups.map(({ data: g }) => (
+          <div class="bg-surface p-6 sm:p-7" data-reveal>
+            <h3 class="font-mono text-xs tracking-[0.15em] text-accent uppercase">{g.category}</h3>
+            <ul class="mt-4 flex flex-wrap gap-2">
+              {g.items.map((s) => (
+                <li class="rounded-lg border border-line bg-surface-2 px-3 py-1.5 text-sm transition-colors hover:border-accent/60">
+                  {s}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>

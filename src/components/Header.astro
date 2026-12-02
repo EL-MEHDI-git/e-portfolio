@@ -1,0 +1,65 @@
+---
+import { profile } from '../data/profile';
+import { url } from '../lib/url';
+import ThemeToggle from './ThemeToggle.astro';
+
+const links = [
+  { href: url('#experience'), label: 'Expérience' },
+  { href: url('#projets'), label: 'Projets' },
+  { href: url('#competences'), label: 'Compétences' },
+  { href: url('#formation'), label: 'Formation' },
+];
+const initials = profile.name
+  .split(' ')
+  .map((w) => w[0])
+  .join('')
+  .slice(0, 3);
+---
+
+<header
+  id="site-header"
+  class="fixed inset-x-0 top-0 z-40 border-b border-transparent transition-[background-color,border-color] duration-300"
+>
+  <nav class="container-page flex h-16 items-center justify-between" aria-label="Navigation principale">
+    <a href={url()} class="group flex items-center gap-2.5 font-semibold tracking-tight">
+      <span
+        class="grid size-8 place-items-center rounded-lg border border-line bg-surface font-mono text-xs text-accent transition-colors group-hover:border-accent"
+        aria-hidden="true">{initials}</span
+      >
+      <span class="hidden sm:inline">{profile.name}</span>
+    </a>
+
+    <div class="flex items-center gap-1">
+      <ul class="hidden items-center gap-1 md:flex">
+        {
+          links.map((l) => (
+            <li>
+              <a
+                href={l.href}
+                class="rounded-full px-3 py-1.5 text-sm text-muted transition-colors hover:text-ink"
+              >
+                {l.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a href={url('#contact')} class="btn btn-primary ml-2 hidden !py-1.5 sm:inline-flex">Contact</a>
+      <ThemeToggle />
+    </div>
+  </nav>
+</header>
+
+<script>
+  // Give the header a blurred background once the page is scrolled.
+  const header = document.getElementById('site-header')!;
+  const onScroll = () => {
+    const scrolled = window.scrollY > 8;
+    header.classList.toggle('border-line', scrolled);
+    header.classList.toggle('border-transparent', !scrolled);
+    header.classList.toggle('bg-bg/75', scrolled);
+    header.classList.toggle('backdrop-blur-lg', scrolled);
+  };
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+</script>

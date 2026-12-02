@@ -1,0 +1,29 @@
+---
+import { getCollection } from 'astro:content';
+import SectionHeading from './SectionHeading.astro';
+
+const schools = (await getCollection('education')).sort((a, b) => b.data.end - a.data.end);
+---
+
+<section id="formation" class="py-20 sm:py-24">
+  <div class="container-page">
+    <SectionHeading index="05" eyebrow="Formation" title="Formation" />
+
+    <div class="grid gap-5 md:grid-cols-2">
+      {
+        schools.map(({ data: s }) => (
+          <article class="card p-6 sm:p-8" data-reveal>
+            <div class="flex items-center justify-between font-mono text-xs text-muted">
+              <span>{s.location}</span>
+              <span>
+                {s.start} — {s.end}
+              </span>
+            </div>
+            <h3 class="mt-5 text-xl font-semibold tracking-tight">{s.school}</h3>
+            <p class="mt-2 leading-relaxed text-muted">{s.degree}</p>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>

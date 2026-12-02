@@ -1,0 +1,53 @@
+---
+import { profile } from '../data/profile';
+import { url } from '../lib/url';
+import AgentGraph from './AgentGraph.astro';
+---
+
+<section class="relative overflow-hidden pt-32 pb-20 sm:pt-40 sm:pb-28">
+  <!-- Background: dotted grid + soft accent glow -->
+  <div class="bg-dots pointer-events-none absolute inset-0" aria-hidden="true"></div>
+  <div
+    class="pointer-events-none absolute -top-40 left-1/2 h-[520px] w-[820px] -translate-x-1/2 rounded-full blur-3xl"
+    style="background: radial-gradient(closest-side, var(--glow), transparent);"
+    aria-hidden="true"
+  >
+  </div>
+
+  <div class="container-page relative grid items-center gap-14 lg:grid-cols-[1.15fr_1fr]">
+    <div>
+      <p
+        class="inline-flex items-center gap-2 rounded-full border border-line bg-surface/70 px-3 py-1 font-mono text-xs text-muted backdrop-blur"
+        data-reveal
+      >
+        <span class="relative flex size-2">
+          <span class="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-60 motion-reduce:hidden"></span>
+          <span class="relative inline-flex size-2 rounded-full bg-accent"></span>
+        </span>
+        {profile.location}
+      </p>
+
+      <h1 class="mt-6 text-5xl font-semibold tracking-tight text-balance sm:text-6xl lg:text-7xl" data-reveal>
+        {profile.name}
+      </h1>
+      <p class="mt-4 text-xl font-medium sm:text-2xl" data-reveal>
+        <span class="text-gradient">{profile.title}</span>
+      </p>
+      <p class="mt-6 max-w-xl text-lg leading-relaxed text-muted text-pretty" data-reveal>
+        {profile.tagline}
+      </p>
+
+      <div class="mt-9 flex flex-wrap gap-3" data-reveal>
+        <a href={url('#projets')} class="btn btn-primary">
+          Voir mes projets
+          <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+        </a>
+        <a href={url('#contact')} class="btn btn-ghost">Me contacter</a>
+      </div>
+    </div>
+
+    <div class="hidden lg:block" data-reveal>
+      <AgentGraph />
+    </div>
+  </div>
+</section>

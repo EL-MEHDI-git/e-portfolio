@@ -1,0 +1,14 @@
+company: Caisse Marocaine des Retraites
+role: Stagiaire Data Scientist
+location: Rabat, Maroc
+start: "2022-02"
+end: "2022-07"
+type: internship
+highlights:
+  - title: Traitement des tickets informatiques
+    description: Développement d'une solution basée sur BERT et les Transformers pour optimiser le traitement des tickets et réduire les délais de résolution.
+  - title: NLP et Deep Learning
+    description: Expérimentation d'approches de similarité de texte et de question-réponse, avec comparaison de différentes architectures de modèles.
+  - title: Analyse et visualisation des données
+    description: Ingestion des données, développement de cas d'usage analytiques et visualisation des résultats sur Google Cloud Platform.
+tech: [BERT, Transformers, NLP, Deep Learning, GCP]

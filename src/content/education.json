@@ -1,0 +1,18 @@
+[
+  {
+    "id": "paris-cite",
+    "school": "Université Paris Cité",
+    "degree": "Master 2 – Machine Learning pour la Science des Données",
+    "location": "Paris, France",
+    "start": 2022,
+    "end": 2023
+  },
+  {
+    "id": "esi",
+    "school": "École des Sciences de l'Information",
+    "degree": "Diplôme d'ingénieur d'État – Ingénierie des données et connaissances",
+    "location": "Rabat, Maroc",
+    "start": 2019,
+    "end": 2022
+  }
+]

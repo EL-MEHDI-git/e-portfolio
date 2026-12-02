@@ -1,0 +1,67 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { profile } from '../../data/profile';
+import { url } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+  return projects.map((project, i) => ({
+    params: { id: project.id },
+    props: { project, next: projects[(i + 1) % projects.length] },
+  }));
+}
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  next: CollectionEntry<'projects'>;
+}
+const { project, next } = Astro.props;
+const p = project.data;
+const { Content } = await render(project);
+---
+
+<BaseLayout title={`${p.title} — ${profile.name}`} description={p.summary}>
+  <article class="container-page max-w-3xl pt-32 pb-20 sm:pt-40">
+    <a href={url('#projets')} class="inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-accent">
+      <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"></path></svg>
+      Tous les projets
+    </a>
+
+    <header class="mt-8 border-b border-line pb-10" data-reveal>
+      <p class="font-mono text-xs text-muted">{p.context} · {p.period}</p>
+      <h1 class="mt-4 text-4xl font-semibold tracking-tight text-balance sm:text-5xl">{p.title}</h1>
+      <p class="mt-5 text-lg leading-relaxed text-muted text-pretty">{p.summary}</p>
+      <div class="mt-6 flex flex-wrap gap-1.5">
+        {p.tags.map((t) => <span class="chip">{t}</span>)}
+      </div>
+      {
+        p.links.length > 0 && (
+          <div class="mt-6 flex flex-wrap gap-3">
+            {p.links.map((l) => (
+              <a href={l.url} target="_blank" rel="noopener noreferrer" class="btn btn-ghost">
+                {l.label} ↗
+              </a>
+            ))}
+          </div>
+        )
+      }
+    </header>
+
+    <div class="prose-body mt-10" data-reveal>
+      <Content />
+    </div>
+
+    {
+      next.id !== project.id && (
+        <a href={url(`projets/${next.id}/`)} class="card group mt-16 flex items-center justify-between gap-4 p-6 hover:border-accent/50">
+          <div>
+            <p class="font-mono text-xs text-muted">Projet suivant</p>
+            <p class="mt-1 font-semibold group-hover:text-accent">{next.data.title}</p>
+          </div>
+          <svg class="size-5 shrink-0 transition-transform group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </a>
+      )
+    }
+  </article>
+</BaseLayout>

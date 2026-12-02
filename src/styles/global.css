@@ -1,0 +1,145 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
+
+/* Dark mode is class-based (.dark on <html>), set before paint by the script in BaseLayout. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Theme tokens. Components use the Tailwind names below (bg-surface, text-muted, border-line, ...). */
+:root {
+  --bg: #f7f7f5;
+  --surface: #ffffff;
+  --surface-2: #f0f0ed;
+  --ink: #111214;
+  --muted: #5b5f68;
+  --line: #e3e3df;
+  --accent: #0d8f80;
+  --accent-2: #6d4ae0;
+  --glow: rgb(13 143 128 / 0.12);
+}
+
+.dark {
+  --bg: #08090c;
+  --surface: #0f1116;
+  --surface-2: #161922;
+  --ink: #ecedf0;
+  --muted: #9198a5;
+  --line: #22262f;
+  --accent: #3ee0c8;
+  --accent-2: #9d85ff;
+  --glow: rgb(62 224 200 / 0.14);
+}
+
+@theme inline {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-bg text-ink font-sans antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--accent) 30%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  }
+  .text-gradient {
+    background: linear-gradient(100deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .eyebrow {
+    @apply font-mono text-xs tracking-[0.2em] uppercase text-accent;
+  }
+  .card {
+    @apply rounded-2xl border border-line bg-surface transition-colors duration-300;
+  }
+  .chip {
+    @apply inline-flex items-center rounded-full border border-line bg-surface-2 px-2.5 py-0.5 font-mono text-[0.7rem] text-muted;
+  }
+  .btn {
+    @apply inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-all duration-200;
+  }
+  /* Use together with .btn: class="btn btn-primary" */
+  .btn-primary {
+    @apply bg-ink text-bg hover:opacity-85;
+  }
+  .btn-ghost {
+    @apply border border-line text-ink hover:border-accent hover:text-accent;
+  }
+  /* Subtle dotted grid used behind the hero. */
+  .bg-dots {
+    background-image: radial-gradient(color-mix(in oklab, var(--ink) 14%, transparent) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 75%);
+  }
+}
+
+/* Scroll-reveal: elements with [data-reveal] fade up when they enter the viewport (see BaseLayout). */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal] {
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+      opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+      transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .js [data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Typography for project detail pages (Markdown body). */
+.prose-body {
+  @apply text-[1.05rem] leading-relaxed text-muted;
+}
+.prose-body h2 {
+  @apply mt-10 mb-3 text-xl font-semibold text-ink;
+}
+.prose-body h3 {
+  @apply mt-8 mb-2 text-lg font-semibold text-ink;
+}
+.prose-body p {
+  @apply mb-4;
+}
+.prose-body ul {
+  @apply mb-4 list-disc pl-5;
+}
+.prose-body a {
+  @apply text-accent underline underline-offset-4;
+}
+.prose-body code {
+  @apply rounded bg-surface-2 px-1.5 py-0.5 font-mono text-sm text-ink;
+}
+.prose-body img {
+  @apply my-6 rounded-xl border border-line;
+}

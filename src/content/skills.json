@@ -1,0 +1,8 @@
+[
+  { "id": "ai-ml", "category": "IA et Machine Learning", "order": 1, "items": ["Deep Learning", "NLP", "LLMs", "RAG", "Transformers", "XLM-RoBERTa", "mBERT/CamemBERT"] },
+  { "id": "ai-frameworks", "category": "Frameworks et outils IA", "order": 2, "items": ["PyTorch", "Scikit-learn", "LangChain", "LangGraph", "vLLM", "Hugging Face"] },
+  { "id": "languages", "category": "Langages", "order": 3, "items": ["Python", "SQL", "Java"] },
+  { "id": "deploy", "category": "Déploiement et outils", "order": 4, "items": ["FastAPI", "Docker", "AWS", "GCP", "Git", "CI/CD", "Langfuse"] },
+  { "id": "data", "category": "Data et bases de données", "order": 5, "items": ["PostgreSQL", "Redis", "Snowflake", "ChromaDB"] },
+  { "id": "viz", "category": "Analyse et visualisation", "order": 6, "items": ["Tableau", "Power BI"] }
+]
