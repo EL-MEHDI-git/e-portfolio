@@ -1,13 +1,26 @@
 ---
 import { profile } from '../data/profile';
+import { useTranslations, type Lang } from '../i18n';
 import SectionHeading from './SectionHeading.astro';
+import ProfilePipeline from './ProfilePipeline.astro';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const tr = useTranslations(lang);
 ---
 
 <section id="a-propos" class="py-20 sm:py-24">
-  <div class="container-page grid gap-10 lg:grid-cols-[1fr_1.4fr]">
-    <SectionHeading index="01" eyebrow="À propos" title="De la recherche en NLP aux systèmes d’IA en production." />
-    <div class="space-y-5 text-lg leading-relaxed text-muted text-pretty" data-reveal>
-      {profile.about.map((p) => <p>{p}</p>)}
+  <div class="container-page">
+    <div class="grid gap-10 lg:grid-cols-[1fr_1.4fr]">
+      <SectionHeading index="01" eyebrow={tr('about.eyebrow')} title={tr('about.title')} />
+      <div class="space-y-5 text-lg leading-relaxed text-muted text-pretty" data-reveal>
+        {profile.about[lang].map((p) => <p>{p}</p>)}
+      </div>
+    </div>
+    <div class="mt-6">
+      <ProfilePipeline lang={lang} />
     </div>
   </div>
 </section>

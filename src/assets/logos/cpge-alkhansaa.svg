@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- Simple placeholder mark for CPGE Al Khansaa (MP: maths & physics). Not an official logo. -->
+  <rect width="256" height="256" rx="40" fill="#1f3b63"/>
+  <path d="M150 52c-14-10-34-4-38 18l-16 112c-3 20-22 26-36 16" fill="none" stroke="#e7b75f" stroke-width="12" stroke-linecap="round"/>
+  <text x="178" y="196" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="58" font-weight="700" fill="#ffffff">MP</text>
+</svg>

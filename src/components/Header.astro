@@ -1,13 +1,21 @@
 ---
 import { profile } from '../data/profile';
-import { url } from '../lib/url';
+import { localUrl, switchLangUrl } from '../lib/url';
+import { useTranslations, type Lang } from '../i18n';
 import ThemeToggle from './ThemeToggle.astro';
 
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const tr = useTranslations(lang);
+const other: Lang = lang === 'fr' ? 'en' : 'fr';
+
 const links = [
-  { href: url('#experience'), label: 'Expérience' },
-  { href: url('#projets'), label: 'Projets' },
-  { href: url('#competences'), label: 'Compétences' },
-  { href: url('#formation'), label: 'Formation' },
+  { href: localUrl(lang, '#experience'), label: tr('nav.experience') },
+  { href: localUrl(lang, '#projets'), label: tr('nav.projects') },
+  { href: localUrl(lang, '#competences'), label: tr('nav.skills') },
+  { href: localUrl(lang, '#formation'), label: tr('nav.education') },
 ];
 const initials = profile.name
   .split(' ')
@@ -20,8 +28,8 @@ const initials = profile.name
   id="site-header"
   class="fixed inset-x-0 top-0 z-40 border-b border-transparent transition-[background-color,border-color] duration-300"
 >
-  <nav class="container-page flex h-16 items-center justify-between" aria-label="Navigation principale">
-    <a href={url()} class="group flex items-center gap-2.5 font-semibold tracking-tight">
+  <nav class="container-page flex h-16 items-center justify-between" aria-label="Main">
+    <a href={localUrl(lang)} class="group flex items-center gap-2.5 font-semibold tracking-tight">
       <span
         class="grid size-8 place-items-center rounded-lg border border-line bg-surface font-mono text-xs text-accent transition-colors group-hover:border-accent"
         aria-hidden="true">{initials}</span
@@ -34,18 +42,25 @@ const initials = profile.name
         {
           links.map((l) => (
             <li>
-              <a
-                href={l.href}
-                class="rounded-full px-3 py-1.5 text-sm text-muted transition-colors hover:text-ink"
-              >
+              <a href={l.href} class="rounded-full px-3 py-1.5 text-sm text-muted transition-colors hover:text-ink">
                 {l.label}
               </a>
             </li>
           ))
         }
       </ul>
-      <a href={url('#contact')} class="btn btn-primary ml-2 hidden !py-1.5 sm:inline-flex">Contact</a>
-      <ThemeToggle />
+      <a href={localUrl(lang, '#contact')} class="btn btn-primary ml-2 hidden !py-1.5 sm:inline-flex">{tr('nav.contact')}</a>
+      <a
+        href={switchLangUrl(Astro.url.pathname, other)}
+        hreflang={other}
+        lang={other}
+        title={tr('nav.lang')}
+        aria-label={tr('nav.lang')}
+        class="ml-1 grid h-9 min-w-9 place-items-center rounded-full px-2 font-mono text-xs font-medium text-muted uppercase transition-colors hover:bg-surface-2 hover:text-ink"
+      >
+        {other}
+      </a>
+      <ThemeToggle label={tr('nav.theme')} />
     </div>
   </nav>
 </header>

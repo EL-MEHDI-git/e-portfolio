@@ -1,11 +1,17 @@
 ---
 import { profile } from '../data/profile';
+import { useTranslations, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const tr = useTranslations(Astro.props.lang);
 const year = new Date().getFullYear();
 ---
 
 <footer class="border-t border-line">
   <div class="container-page flex flex-col items-center justify-between gap-3 py-8 text-sm text-muted sm:flex-row">
     <p>© {year} {profile.name}</p>
-    <p class="font-mono text-xs">Construit avec Astro &amp; Tailwind CSS</p>
+    <p class="font-mono text-xs">{tr('footer.built')}</p>
   </div>
 </footer>

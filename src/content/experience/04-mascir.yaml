@@ -1,14 +1,29 @@
 company: MAScIR
-role: Stagiaire Machine Learning
-location: Rabat, Maroc
+logo: mascir
+role:
+  fr: Stagiaire Machine Learning
+  en: Machine Learning Intern
+location: { fr: "Rabat, Maroc", en: "Rabat, Morocco" }
 start: "2021-06"
 end: "2021-09"
 type: internship
 highlights:
-  - title: Préparation des données
-    description: Nettoyage et visualisation des données liées au cancer colorectal.
-  - title: Ingénierie des variables
-    description: Création de variables pertinentes et réduction de la dimensionnalité.
-  - title: Modélisation prédictive
-    description: Développement d'un modèle prédictif des complications chirurgicales et intégration dans une application web avec Flask.
+  - title:
+      fr: Préparation des données
+      en: Data preparation
+    description:
+      fr: Nettoyage et visualisation des données liées au cancer colorectal.
+      en: Cleaned and visualised colorectal cancer data.
+  - title:
+      fr: Ingénierie des variables
+      en: Feature engineering
+    description:
+      fr: Création de variables pertinentes et réduction de la dimensionnalité.
+      en: Created relevant features and reduced dimensionality.
+  - title:
+      fr: Modélisation prédictive
+      en: Predictive modelling
+    description:
+      fr: Développement d'un modèle prédictif des complications chirurgicales et intégration dans une application web avec Flask.
+      en: Built a model predicting surgical complications and integrated it into a Flask web application.
 tech: [Machine Learning, Feature Engineering, Flask]

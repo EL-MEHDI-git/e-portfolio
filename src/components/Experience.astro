@@ -1,19 +1,21 @@
 ---
 import { getCollection } from 'astro:content';
 import SectionHeading from './SectionHeading.astro';
+import OrgLogo from './OrgLogo.astro';
 import { formatRange } from '../lib/dates';
+import { useTranslations, type Lang } from '../i18n';
 
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const tr = useTranslations(lang);
 const jobs = (await getCollection('experience')).sort((a, b) => b.data.start.localeCompare(a.data.start));
 ---
 
 <section id="experience" class="py-20 sm:py-24">
   <div class="container-page">
-    <SectionHeading
-      index="02"
-      eyebrow="Expérience"
-      title="Parcours professionnel"
-      intro="Du NLP appliqué aux architectures agentiques : conception, entraînement et mise en production de modèles."
-    />
+    <SectionHeading index="02" eyebrow={tr('experience.eyebrow')} title={tr('experience.title')} intro={tr('experience.intro')} />
 
     <ol class="relative space-y-6 border-l border-line pl-6 sm:pl-10">
       {
@@ -28,16 +30,19 @@ const jobs = (await getCollection('experience')).sort((a, b) => b.data.start.loc
             />
             <article class="card group p-6 hover:border-accent/40 sm:p-8">
               <header class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                  <h3 class="text-xl font-semibold tracking-tight">{job.role}</h3>
-                  <p class="mt-1 text-muted">
-                    <span class="font-medium text-ink">{job.company}</span> · {job.location}
-                  </p>
+                <div class="flex items-center gap-4">
+                  <OrgLogo name={job.company} logo={job.logo} />
+                  <div>
+                    <h3 class="text-xl font-semibold tracking-tight">{job.role[lang]}</h3>
+                    <p class="mt-1 text-muted">
+                      <span class="font-medium text-ink">{job.company}</span> · {job.location[lang]}
+                    </p>
+                  </div>
                 </div>
                 <div class="flex shrink-0 items-center gap-2">
-                  {job.type === 'internship' && <span class="chip">Stage</span>}
+                  {job.type === 'internship' && <span class="chip">{tr('experience.internship')}</span>}
                   <span class:list={['font-mono text-xs', job.end ? 'text-muted' : 'text-accent']}>
-                    {formatRange(job.start, job.end)}
+                    {formatRange(job.start, job.end, lang)}
                   </span>
                 </div>
               </header>
@@ -46,15 +51,15 @@ const jobs = (await getCollection('experience')).sort((a, b) => b.data.start.loc
                 {job.highlights.map((h) => (
                   <li class="relative pl-5 text-[0.95rem] leading-relaxed text-muted">
                     <span class="absolute top-[0.6em] left-0 size-1.5 rounded-full bg-accent/70" aria-hidden="true" />
-                    <span class="font-medium text-ink">{h.title}.</span> {h.description}
+                    <span class="font-medium text-ink">{h.title[lang]}.</span> {h.description[lang]}
                   </li>
                 ))}
               </ul>
 
               {job.tech.length > 0 && (
                 <div class="mt-6 flex flex-wrap gap-1.5 border-t border-line pt-5">
-                  {job.tech.map((t) => (
-                    <span class="chip">{t}</span>
+                  {job.tech.map((tech) => (
+                    <span class="chip">{tech}</span>
                   ))}
                 </div>
               )}

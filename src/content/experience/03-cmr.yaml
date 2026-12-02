@@ -1,14 +1,29 @@
 company: Caisse Marocaine des Retraites
-role: Stagiaire Data Scientist
-location: Rabat, Maroc
+logo: cmr
+role:
+  fr: Stagiaire Data Scientist
+  en: Data Scientist Intern
+location: { fr: "Rabat, Maroc", en: "Rabat, Morocco" }
 start: "2022-02"
 end: "2022-07"
 type: internship
 highlights:
-  - title: Traitement des tickets informatiques
-    description: Développement d'une solution basée sur BERT et les Transformers pour optimiser le traitement des tickets et réduire les délais de résolution.
-  - title: NLP et Deep Learning
-    description: Expérimentation d'approches de similarité de texte et de question-réponse, avec comparaison de différentes architectures de modèles.
-  - title: Analyse et visualisation des données
-    description: Ingestion des données, développement de cas d'usage analytiques et visualisation des résultats sur Google Cloud Platform.
+  - title:
+      fr: Traitement des tickets informatiques
+      en: IT ticket processing
+    description:
+      fr: Développement d'une solution basée sur BERT et les Transformers pour optimiser le traitement des tickets et réduire les délais de résolution.
+      en: Developed a BERT/Transformers-based solution to streamline ticket handling and reduce resolution times.
+  - title:
+      fr: NLP et Deep Learning
+      en: NLP and Deep Learning
+    description:
+      fr: Expérimentation d'approches de similarité de texte et de question-réponse, avec comparaison de différentes architectures de modèles.
+      en: Experimented with text-similarity and question-answering approaches, comparing different model architectures.
+  - title:
+      fr: Analyse et visualisation des données
+      en: Data analysis and visualisation
+    description:
+      fr: Ingestion des données, développement de cas d'usage analytiques et visualisation des résultats sur Google Cloud Platform.
+      en: Data ingestion, analytics use cases and results visualisation on Google Cloud Platform.
 tech: [BERT, Transformers, NLP, Deep Learning, GCP]

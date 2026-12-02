@@ -1,27 +1,28 @@
 ---
-import { getCollection } from 'astro:content';
 import SectionHeading from './SectionHeading.astro';
 import ProjectCard from './ProjectCard.astro';
+import { getProjects } from '../lib/projects';
+import { useTranslations, type Lang } from '../i18n';
 
-const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const tr = useTranslations(lang);
+const projects = await getProjects(lang);
 const featured = projects.filter((p) => p.data.featured);
 const others = projects.filter((p) => !p.data.featured);
 ---
 
 <section id="projets" class="py-20 sm:py-24">
   <div class="container-page">
-    <SectionHeading
-      index="03"
-      eyebrow="Projets"
-      title="Projets sélectionnés"
-      intro="Agents LLM, RAG, extraction d’information et modèles prédictifs, conçus et déployés en contexte réel."
-    />
+    <SectionHeading index="03" eyebrow={tr('projects.eyebrow')} title={tr('projects.title')} intro={tr('projects.intro')} />
 
     <div class="grid gap-5 md:grid-cols-2">
-      {featured.map((p) => <div data-reveal><ProjectCard project={p} /></div>)}
+      {featured.map((p) => <div data-reveal><ProjectCard project={p} lang={lang} /></div>)}
     </div>
     <div class="mt-5 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-      {others.map((p) => <div data-reveal><ProjectCard project={p} /></div>)}
+      {others.map((p) => <div data-reveal><ProjectCard project={p} lang={lang} /></div>)}
     </div>
   </div>
 </section>

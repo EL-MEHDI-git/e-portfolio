@@ -2,26 +2,34 @@ import { defineCollection } from 'astro:content';
 import { glob, file } from 'astro/loaders';
 import { z } from 'astro/zod';
 
+/** Translatable text: { fr: "...", en: "..." }. */
+const l10n = z.object({ fr: z.string(), en: z.string() });
+
 /** "YYYY-MM" month string, e.g. "2025-01". */
 const month = z.string().regex(/^\d{4}-\d{2}$/, 'Expected YYYY-MM');
 
-/** One job per YAML file in src/content/experience/. */
+/** One job per YAML file in src/content/experience/. Text fields are { fr, en }. */
 const experience = defineCollection({
   loader: glob({ pattern: '**/*.{yaml,yml}', base: './src/content/experience' }),
   schema: z.object({
     company: z.string(),
-    role: z.string(),
-    location: z.string(),
+    /** Logo file name (without extension) in src/assets/logos/. Monogram fallback if missing. */
+    logo: z.string().optional(),
+    role: l10n,
+    location: l10n,
     start: month,
     /** Omit for a current position. */
     end: month.optional(),
     type: z.enum(['full-time', 'internship']).default('full-time'),
-    highlights: z.array(z.object({ title: z.string(), description: z.string() })),
+    highlights: z.array(z.object({ title: l10n, description: l10n })),
     tech: z.array(z.string()).default([]),
   }),
 });
 
-/** One project per Markdown file in src/content/projects/. The body becomes the detail page. */
+/**
+ * One Markdown file per project PER LANGUAGE: src/content/projects/fr/<slug>.md and .../en/<slug>.md
+ * (same <slug> in both). Entry ids are "fr/<slug>" / "en/<slug>". The body becomes the detail page.
+ */
 const projects = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
   schema: z.object({
@@ -34,9 +42,7 @@ const projects = defineCollection({
     featured: z.boolean().default(false),
     /** Lower comes first. */
     order: z.number().default(100),
-    links: z
-      .array(z.object({ label: z.string(), url: z.url() }))
-      .default([]),
+    links: z.array(z.object({ label: z.string(), url: z.url() })).default([]),
   }),
 });
 
@@ -44,8 +50,10 @@ const education = defineCollection({
   loader: file('src/content/education.json'),
   schema: z.object({
     school: z.string(),
-    degree: z.string(),
-    location: z.string(),
+    /** Logo file name (without extension) in src/assets/logos/. Monogram fallback if missing. */
+    logo: z.string().optional(),
+    degree: l10n,
+    location: l10n,
     start: z.number(),
     end: z.number(),
   }),
@@ -54,7 +62,7 @@ const education = defineCollection({
 const skills = defineCollection({
   loader: file('src/content/skills.json'),
   schema: z.object({
-    category: z.string(),
+    category: l10n,
     order: z.number(),
     items: z.array(z.string()),
   }),

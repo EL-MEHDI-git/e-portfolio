@@ -1,12 +1,23 @@
 company: Talend
-role: Machine Learning Engineer
-location: Paris, France
+logo: talend
+role:
+  fr: Machine Learning Engineer
+  en: Machine Learning Engineer
+location: { fr: "Paris, France", en: "Paris, France" }
 start: "2023-03"
 end: "2023-09"
 type: full-time
 highlights:
-  - title: Développement d'un chatbot basé sur les LLM
-    description: Extraction et prétraitement des données, création d'une base vectorielle avec ChromaDB, configuration de LangChain et des prompts, intégration avec Streamlit, conteneurisation avec Docker et déploiement sur AWS via CI/CD.
-  - title: Analyse des données du Talend Help Center
-    description: Exploration des données sur Snowflake, analyse et clustering, création d'un tableau de bord interactif avec Tableau pour l'équipe de documentation.
+  - title:
+      fr: Développement d'un chatbot basé sur les LLM
+      en: LLM-based chatbot
+    description:
+      fr: Extraction et prétraitement des données, création d'une base vectorielle avec ChromaDB, configuration de LangChain et des prompts, intégration avec Streamlit, conteneurisation avec Docker et déploiement sur AWS via CI/CD.
+      en: Data extraction and preprocessing, ChromaDB vector store, LangChain and prompt configuration, Streamlit integration, Docker containerisation and deployment to AWS through CI/CD.
+  - title:
+      fr: Analyse des données du Talend Help Center
+      en: Talend Help Center data analysis
+    description:
+      fr: Exploration des données sur Snowflake, analyse et clustering, création d'un tableau de bord interactif avec Tableau pour l'équipe de documentation.
+      en: Explored data on Snowflake, ran analysis and clustering, and built an interactive Tableau dashboard for the documentation team.
 tech: [LLMs, LangChain, ChromaDB, Streamlit, Docker, AWS, CI/CD, Snowflake, Tableau]

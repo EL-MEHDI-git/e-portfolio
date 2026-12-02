@@ -1,17 +1,40 @@
 company: Caisse de Dépôt et de Gestion
-role: Machine Learning Engineer
-location: Rabat, Maroc
+logo: cdg
+role:
+  fr: Machine Learning Engineer
+  en: Machine Learning Engineer
+location: { fr: "Rabat, Maroc", en: "Rabat, Morocco" }
 start: "2025-01"
 type: full-time
 highlights:
-  - title: Conception d'une architecture agentique pour la relation client
-    description: Développement d'un système multi-agents avec LangGraph, intégrant la classification des demandes, leur routage vers l'agent spécialisé et des workflows adaptés à chaque domaine métier.
-  - title: Classification et orchestration des demandes
-    description: Fine-tuning initial de XLM-RoBERTa pour la classification des demandes, puis évolution vers une approche basée sur les LLM. Conception de graphes composés de nœuds spécialisés selon les processus de traitement.
-  - title: Déploiement et observabilité des applications IA
-    description: Intégration des agents dans une application Python avec FastAPI et WebSocket, déploiement des LLM via vLLM et suivi des exécutions avec Langfuse. Conteneurisation avec Docker.
-  - title: Développement d'un chatbot basé sur les LLM et le RAG
-    description: Développement d'un chatbot exploitant la recherche documentaire et la génération de réponses, avec des composants de traitement et de récupération de documents.
-  - title: Automatisation du contrôle des dossiers – DAAMSAKAN
-    description: Développement d'une chaîne de traitement documentaire combinant OCR et fine-tuning de modèles mBERT/CamemBERT pour l'extraction d'informations via le question answering et la reconnaissance d'entités nommées (NER). Vérification de la validité et de la conformité des informations extraites avant leur intégration dans une table centralisée de suivi des projets.
+  - title:
+      fr: Conception d'une architecture agentique pour la relation client
+      en: Agentic architecture for customer relations
+    description:
+      fr: Développement d'un système multi-agents avec LangGraph, intégrant la classification des demandes, leur routage vers l'agent spécialisé et des workflows adaptés à chaque domaine métier.
+      en: Built a multi-agent system with LangGraph that classifies requests, routes them to the specialised agent and runs workflows tailored to each business domain.
+  - title:
+      fr: Classification et orchestration des demandes
+      en: Request classification and orchestration
+    description:
+      fr: Fine-tuning initial de XLM-RoBERTa pour la classification des demandes, puis évolution vers une approche basée sur les LLM. Conception de graphes composés de nœuds spécialisés selon les processus de traitement.
+      en: Initially fine-tuned XLM-RoBERTa for request classification, then moved to an LLM-based approach. Designed graphs of specialised nodes following each processing workflow.
+  - title:
+      fr: Déploiement et observabilité des applications IA
+      en: Deployment and observability of AI applications
+    description:
+      fr: Intégration des agents dans une application Python avec FastAPI et WebSocket, déploiement des LLM via vLLM et suivi des exécutions avec Langfuse. Conteneurisation avec Docker.
+      en: Integrated the agents into a Python application with FastAPI and WebSocket, served LLMs with vLLM and traced executions with Langfuse. Containerised with Docker.
+  - title:
+      fr: Développement d'un chatbot basé sur les LLM et le RAG
+      en: LLM and RAG chatbot
+    description:
+      fr: Développement d'un chatbot exploitant la recherche documentaire et la génération de réponses, avec des composants de traitement et de récupération de documents.
+      en: Developed a chatbot combining document search and answer generation, with document processing and retrieval components.
+  - title:
+      fr: Automatisation du contrôle des dossiers – DAAMSAKAN
+      en: Automated file review – DAAMSAKAN
+    description:
+      fr: Développement d'une chaîne de traitement documentaire combinant OCR et fine-tuning de modèles mBERT/CamemBERT pour l'extraction d'informations via le question answering et la reconnaissance d'entités nommées (NER). Vérification de la validité et de la conformité des informations extraites avant leur intégration dans une table centralisée de suivi des projets.
+      en: Built a document-processing pipeline combining OCR and fine-tuned mBERT/CamemBERT models to extract information through question answering and named entity recognition (NER). Validated the extracted information for accuracy and compliance before loading it into a central project-tracking table.
 tech: [LangGraph, LLMs, RAG, XLM-RoBERTa, mBERT, CamemBERT, OCR, NER, FastAPI, WebSocket, vLLM, Langfuse, Docker]

@@ -1,0 +1,86 @@
+---
+// Profile photo. Put the file at src/assets/profile.(jpg|jpeg|png|webp): it is optimised at build time.
+// Without a photo, an initials placeholder is shown in the same frame.
+import { Image } from 'astro:assets';
+import { profile } from '../data/profile';
+
+const photos = import.meta.glob<ImageMetadata>('../assets/profile.{jpg,jpeg,png,webp}', {
+  eager: true,
+  import: 'default',
+});
+const photo = Object.values(photos)[0];
+const initials = profile.name
+  .split(' ')
+  .map((w) => w[0])
+  .join('')
+  .slice(0, 3);
+const badges = ['LLM Agents', 'RAG', 'NLP'];
+---
+
+<div class="relative mx-auto w-full max-w-sm">
+  <!-- glow -->
+  <div
+    class="absolute -inset-6 rounded-[2.5rem] opacity-80 blur-2xl"
+    style="background: radial-gradient(closest-side, var(--glow), transparent);"
+    aria-hidden="true"
+  >
+  </div>
+  <!-- gradient frame -->
+  <div class="relative rounded-[2rem] p-[2px]" style="background: linear-gradient(140deg, var(--accent), transparent 45%, var(--accent-2));">
+    <div class="overflow-hidden rounded-[calc(2rem-2px)] bg-surface">
+      {
+        photo ? (
+          <Image
+            src={photo}
+            alt={profile.name}
+            widths={[320, 480, 640, 800]}
+            sizes="(min-width: 1024px) 384px, 80vw"
+            class="aspect-[4/5] w-full object-cover"
+            loading="eager"
+            fetchpriority="high"
+          />
+        ) : (
+          <div class="bg-dots grid aspect-[4/5] w-full place-items-center bg-surface-2" role="img" aria-label={profile.name}>
+            <span class="text-gradient font-mono text-7xl font-semibold">{initials}</span>
+          </div>
+        )
+      }
+    </div>
+  </div>
+
+  <!-- floating badges -->
+  {
+    badges.map((b, i) => (
+      <span
+        class:list={[
+          'badge absolute rounded-full border border-line bg-surface/90 px-3 py-1.5 font-mono text-xs shadow-lg shadow-black/5 backdrop-blur',
+          i === 0 && '-left-6 top-10',
+          i === 1 && '-right-5 top-1/2',
+          i === 2 && '-left-3 bottom-8',
+        ]}
+        style={`animation-delay:${i * -2}s`}
+        aria-hidden="true"
+      >
+        <span class="mr-1.5 inline-block size-1.5 rounded-full bg-accent align-middle" />
+        {b}
+      </span>
+    ))
+  }
+</div>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    .badge {
+      animation: float 6s ease-in-out infinite;
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+</style>

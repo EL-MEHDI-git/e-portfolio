@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A personal e-portfolio site for El Mehdi HILMI (AI / ML engineer), built from their CV and past projects. The user supplies the content step by step and we build it together. **Never invent facts:** every role, date, skill, metric and project description must come from material the user provided. Text marked `DRAFT` in `src/data/profile.ts` was summarised by Claude and still needs the user's approval.
 
-Site language: **French** (matches the CV). The CV's phone number is deliberately not published.
+Site is **bilingual: French (default, no URL prefix) and English (`/en/`)**. Every piece of content must exist in both languages. English text is a faithful translation of the French CV, never embellished. Contact (email, LinkedIn, Moroccan + French phone numbers) is published at the user's request.
 
 ## Stack
 
@@ -29,19 +29,20 @@ There are no tests. `npm run check` + `npm run build` are the verification step.
 
 **Content is data; components only render it.** To add or change content, edit files, not components:
 
-- `src/content.config.ts`: Zod schemas for all collections (imports: `astro:content`, `astro/loaders`, `astro/zod`).
-- `src/content/experience/*.yaml`: one job per file, sorted by `start` (`"YYYY-MM"`, quoted). Omit `end` for the current job.
-- `src/content/projects/*.md`: one project per file. Frontmatter feeds the cards, and the Markdown body is the detail page at `/projets/<file-name>/`. `featured: true` puts it in the large top row, and `order` sorts. Quote numeric-looking strings (e.g. `period: "2022"`).
-- `src/content/education.json`, `src/content/skills.json`: `file()` loader arrays, each item needs a unique `id`.
-- `src/data/profile.ts`: single-record identity/contact/intro (not a collection).
+- `src/content.config.ts`: Zod schemas for all collections (imports: `astro:content`, `astro/loaders`, `astro/zod`). Translatable fields use the `l10n` schema: `{ fr: "...", en: "..." }`.
+- `src/content/experience/*.yaml`: one job per file, text fields as `{ fr, en }`, sorted by `start` (`"YYYY-MM"`, quoted). Omit `end` for the current job.
+- `src/content/projects/{fr,en}/<slug>.md`: one Markdown file **per project per language**, same `<slug>` in both folders. Entry ids are `fr/<slug>` / `en/<slug>`. Use `getProjects(lang)` / `projectSlug()` from `src/lib/projects.ts`. Frontmatter feeds the cards, and the body is the detail page. `featured: true` puts it in the large top row, and `order` sorts. Quote numeric-looking strings (e.g. `period: "2022"`).
+- `src/content/education.json`, `src/content/skills.json`: `file()` loader arrays, each item needs a unique `id`. Text fields as `{ fr, en }`.
+- `src/data/profile.ts`: single-record identity/contact/intro with `{ fr, en }` fields (not a collection).
+- `src/assets/profile.(jpg|jpeg|png|webp)`: profile photo, auto-detected and optimised by `Portrait.astro` (initials placeholder if absent).
 
-`src/pages/index.astro` stacks the section components (Hero, About, Experience, Projects, Skills, Education, Contact). `src/pages/projets/[id].astro` generates project detail pages.
+**i18n:** `src/i18n/index.ts` holds the language list, the UI-string dictionary (`ui.fr` / `ui.en`, accessed via `useTranslations(lang)`) and route helpers. Every page lives under `src/pages/[...lang]/`: `getStaticPaths` emits `lang: undefined` for French and `'en'` for English. Each component takes a `lang` prop. Links go through `localUrl(lang, path)`, and the header language switch uses `switchLangUrl()` (both in `src/lib/url.ts`). New UI text means adding the key to both `ui.fr` and `ui.en`.
 
 **Theming:** colours are CSS variables in `src/styles/global.css` (`:root` = light, `.dark` = dark), exposed to Tailwind via `@theme inline` as `bg`, `surface`, `surface-2`, `ink`, `muted`, `line`, `accent`, `accent-2`. Use those token classes, never raw colours, so both themes stay correct. Dark mode is class-based. An inline script in `BaseLayout.astro` sets `.dark` (and `.js`) before paint. Shared component classes: `.card`, `.chip`, `.btn` + `.btn-primary`/`.btn-ghost`, `.eyebrow`, `.text-gradient`, `.container-page`, `.prose-body`.
 
 **Scroll reveal:** add `data-reveal` to an element to fade it in on scroll (CSS in `global.css`, observer in `BaseLayout.astro`, disabled under `prefers-reduced-motion`).
 
-**Base path:** the site is served from `/e-portfolio/` (`base` in `astro.config.mjs`). Every internal link/asset must go through `url()` from `src/lib/url.ts`, otherwise it 404s on GitHub Pages.
+**Base path:** the site is served from `/e-portfolio/` (`base` in `astro.config.mjs`). Every internal link/asset must go through `url()` / `localUrl()` from `src/lib/url.ts`, otherwise it 404s on GitHub Pages.
 
 ## Deployment
 

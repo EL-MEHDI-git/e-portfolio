@@ -1,7 +1,14 @@
 ---
 import { profile } from '../data/profile';
-import { url } from '../lib/url';
-import AgentGraph from './AgentGraph.astro';
+import { localUrl } from '../lib/url';
+import { useTranslations, type Lang } from '../i18n';
+import Portrait from './Portrait.astro';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const tr = useTranslations(lang);
 ---
 
 <section class="relative overflow-hidden pt-32 pb-20 sm:pt-40 sm:pb-28">
@@ -14,8 +21,8 @@ import AgentGraph from './AgentGraph.astro';
   >
   </div>
 
-  <div class="container-page relative grid items-center gap-14 lg:grid-cols-[1.15fr_1fr]">
-    <div>
+  <div class="container-page relative grid items-center gap-16 lg:grid-cols-[1.3fr_1fr]">
+    <div class="order-2 lg:order-1">
       <p
         class="inline-flex items-center gap-2 rounded-full border border-line bg-surface/70 px-3 py-1 font-mono text-xs text-muted backdrop-blur"
         data-reveal
@@ -24,30 +31,30 @@ import AgentGraph from './AgentGraph.astro';
           <span class="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-60 motion-reduce:hidden"></span>
           <span class="relative inline-flex size-2 rounded-full bg-accent"></span>
         </span>
-        {profile.location}
+        {profile.location[lang]}
       </p>
 
       <h1 class="mt-6 text-5xl font-semibold tracking-tight text-balance sm:text-6xl lg:text-7xl" data-reveal>
         {profile.name}
       </h1>
       <p class="mt-4 text-xl font-medium sm:text-2xl" data-reveal>
-        <span class="text-gradient">{profile.title}</span>
+        <span class="text-gradient">{profile.title[lang]}</span>
       </p>
       <p class="mt-6 max-w-xl text-lg leading-relaxed text-muted text-pretty" data-reveal>
-        {profile.tagline}
+        {profile.tagline[lang]}
       </p>
 
       <div class="mt-9 flex flex-wrap gap-3" data-reveal>
-        <a href={url('#projets')} class="btn btn-primary">
-          Voir mes projets
+        <a href={localUrl(lang, '#projets')} class="btn btn-primary">
+          {tr('hero.cta.projects')}
           <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
         </a>
-        <a href={url('#contact')} class="btn btn-ghost">Me contacter</a>
+        <a href={localUrl(lang, '#contact')} class="btn btn-ghost">{tr('hero.cta.contact')}</a>
       </div>
     </div>
 
-    <div class="hidden lg:block" data-reveal>
-      <AgentGraph />
+    <div class="order-1 px-6 lg:order-2 lg:px-0" data-reveal>
+      <Portrait />
     </div>
   </div>
 </section>

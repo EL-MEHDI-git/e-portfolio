@@ -1,0 +1,41 @@
+---
+// Logo tile for a company / school. Looks for src/assets/logos/<logo>.(svg|png|jpg|jpeg|webp);
+// falls back to a monogram built from the organisation name.
+import { Image } from 'astro:assets';
+
+interface Props {
+  name: string;
+  logo?: string;
+  size?: 'md' | 'lg';
+}
+const { name, logo, size = 'md' } = Astro.props;
+
+const files = import.meta.glob<ImageMetadata>('../assets/logos/*.{svg,png,jpg,jpeg,webp}', {
+  eager: true,
+  import: 'default',
+});
+const src = logo
+  ? Object.entries(files).find(([path]) => path.split('/').pop()!.replace(/\.\w+$/, '') === logo)?.[1]
+  : undefined;
+
+// "Caisse de Dépôt et de Gestion" -> "CDG", "Talend" -> "TA", "MAScIR" -> "MA"
+const capitalised = name.split(/[\s'’-]+/).filter((w) => /^\p{Lu}/u.test(w));
+const monogram = (capitalised.length > 1 ? capitalised.map((w) => w[0]).join('') : name.slice(0, 2)).slice(0, 3).toUpperCase();
+const box = size === 'lg' ? 'size-14 rounded-2xl' : 'size-12 rounded-xl';
+---
+
+{
+  src ? (
+    <span class:list={['grid shrink-0 place-items-center overflow-hidden border border-line bg-white p-1.5', box]}>
+      <Image src={src} alt={name} width={96} height={96} class="size-full object-contain" />
+    </span>
+  ) : (
+    <span
+      class:list={['grid shrink-0 place-items-center border border-line bg-surface-2 font-mono text-xs font-semibold text-accent', box]}
+      role="img"
+      aria-label={name}
+    >
+      {monogram}
+    </span>
+  )
+}
