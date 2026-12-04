@@ -3,6 +3,8 @@ import { getCollection } from 'astro:content';
 import SectionHeading from './SectionHeading.astro';
 import OrgLogo from './OrgLogo.astro';
 import { formatRange } from '../lib/dates';
+import { localUrl } from '../lib/url';
+import { architectures } from '../data/architectures';
 import { useTranslations, type Lang } from '../i18n';
 
 interface Props {
@@ -52,6 +54,15 @@ const jobs = (await getCollection('experience')).sort((a, b) => b.data.start.loc
                   <li class="relative pl-5 text-[0.95rem] leading-relaxed text-muted">
                     <span class="absolute top-[0.6em] left-0 size-1.5 rounded-full bg-accent/70" aria-hidden="true" />
                     <span class="font-medium text-ink">{h.title[lang]}.</span> {h.description[lang]}
+                    {h.project && h.project in architectures && (
+                      <a
+                        href={localUrl(lang, `projects/${h.project}/#architecture`)}
+                        class="mt-2.5 flex w-fit items-center gap-1.5 rounded-full border border-accent/30 bg-accent/10 px-3 py-1 font-mono text-xs text-accent transition-colors hover:border-accent hover:bg-accent/15"
+                      >
+                        <svg class="size-3" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10-6.5-10-6.5Z" /></svg>
+                        {tr('experience.arch')}
+                      </a>
+                    )}
                   </li>
                 ))}
               </ul>

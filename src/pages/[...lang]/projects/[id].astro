@@ -2,8 +2,11 @@
 // Project detail pages: /projects/<slug>/ (fr) and /en/projects/<slug>/.
 import { render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ArchitectureFlow from '../../../components/ArchitectureFlow.astro';
 import { profile } from '../../../data/profile';
+import { architectures } from '../../../data/architectures';
 import { localUrl } from '../../../lib/url';
+import { techKey, techSvg } from '../../../lib/tech';
 import { getProjects, projectSlug } from '../../../lib/projects';
 import { langs, langParam, useTranslations, type Lang } from '../../../i18n';
 
@@ -30,6 +33,7 @@ const { lang, project, next } = Astro.props;
 const tr = useTranslations(lang);
 const p = project.data;
 const { Content } = await render(project);
+const arch = architectures[projectSlug(project)];
 ---
 
 <BaseLayout lang={lang} title={`${p.title} — ${profile.name}`} description={p.summary}>
@@ -44,7 +48,17 @@ const { Content } = await render(project);
       <h1 class="mt-4 text-4xl font-semibold tracking-tight text-balance sm:text-5xl">{p.title}</h1>
       <p class="mt-5 text-lg leading-relaxed text-muted text-pretty">{p.summary}</p>
       <div class="mt-6 flex flex-wrap gap-1.5">
-        {p.tags.map((tag) => <span class="chip">{tag}</span>)}
+        {
+          p.tags.map((tag) => {
+            const key = techKey(tag);
+            return (
+              <span class="chip gap-1.5">
+                {key && <Fragment set:html={techSvg(key, 'class="size-3.5 shrink-0 text-ink"')} />}
+                {tag}
+              </span>
+            );
+          })
+        }
       </div>
       {
         p.links.length > 0 && (
@@ -58,6 +72,14 @@ const { Content } = await render(project);
         )
       }
     </header>
+
+    {
+      arch && (
+        <div class="mt-10 lg:-mx-24" data-reveal>
+          <ArchitectureFlow arch={arch} lang={lang} />
+        </div>
+      )
+    }
 
     <div class="prose-body mt-10" data-reveal>
       <Content />

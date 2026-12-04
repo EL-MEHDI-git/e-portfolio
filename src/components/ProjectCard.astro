@@ -2,6 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import { localUrl } from '../lib/url';
 import { projectSlug } from '../lib/projects';
+import { architectures } from '../data/architectures';
 import { useTranslations, type Lang } from '../i18n';
 
 interface Props {
@@ -11,6 +12,7 @@ interface Props {
 const { project, lang } = Astro.props;
 const tr = useTranslations(lang);
 const p = project.data;
+const hasArch = projectSlug(project) in architectures;
 ---
 
 <a
@@ -40,8 +42,18 @@ const p = project.data;
   <div class="mt-6 flex flex-wrap gap-1.5">
     {p.tags.map((tag) => <span class="chip">{tag}</span>)}
   </div>
-  <span class="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-ink">
-    {tr('projects.more')}
-    <svg class="size-4 transition-transform group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-  </span>
+  <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+    <span class="inline-flex items-center gap-1.5 text-sm font-medium text-ink">
+      {tr('projects.more')}
+      <svg class="size-4 transition-transform group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+    </span>
+    {
+      hasArch && (
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent/10 px-2.5 py-0.5 font-mono text-[0.7rem] text-accent">
+          <svg class="size-3" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10-6.5-10-6.5Z" /></svg>
+          {tr('projects.arch')}
+        </span>
+      )
+    }
+  </div>
 </a>

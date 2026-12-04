@@ -21,7 +21,8 @@ const experience = defineCollection({
     /** Omit for a current position. */
     end: month.optional(),
     type: z.enum(['full-time', 'internship']).default('full-time'),
-    highlights: z.array(z.object({ title: l10n, description: l10n })),
+    /** `project`: slug of a related project; if it has an architecture diagram, a link to it is shown. */
+    highlights: z.array(z.object({ title: l10n, description: l10n, project: z.string().optional() })),
     tech: z.array(z.string()).default([]),
   }),
 });

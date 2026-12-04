@@ -1,0 +1,578 @@
+---
+// Animated, step-by-step architecture diagram for a project (data: src/data/architectures.ts).
+// One tab per view (e.g. overview + RAG pipeline). Each view has two SVG layouts: wide (lg+) and
+// narrow (phones/tablets). A small script plays the steps and switches views.
+import type { Architecture, ArchIcon, ArchEdge, Route } from '../data/architectures';
+import { techSvg } from '../lib/tech';
+import { useTranslations, type Lang } from '../i18n';
+
+interface Props {
+  arch: Architecture;
+  lang: Lang;
+}
+const { arch, lang } = Astro.props;
+const tr = useTranslations(lang);
+
+const icons: Record<ArchIcon, string> = {
+  doc: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Zm0 0v5h5M9 13h6M9 17h4',
+  docs: 'M8 7h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2ZM4 15V5a2 2 0 0 1 2-2h10M10 12h6M10 16h4',
+  user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 9a7 7 0 0 1 14 0',
+  layers: 'M12 3 3 8l9 5 9-5-9-5ZM3 12l9 5 9-5M3 16l9 5 9-5',
+  search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Zm9 3-4.35-4.35',
+  chat: 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z',
+  zoom: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Zm9 3-4.35-4.35M11 8v6M8 11h6',
+};
+
+type L = 'h' | 'v';
+/** Node size, grid and type sizes per layout. */
+const base = {
+  h: { w: 170, ht: 60, x: (c: number) => 31 + c * 192, vw: 1000, logo: 20, pad: 14, tf: 14, sf: 12 },
+  v: { w: 160, ht: 56, x: (c: number) => 4 + c * 196, vw: 360, logo: 18, pad: 11, tf: 13, sf: 11 },
+};
+
+function build(view: Architecture['views'][number], L: L) {
+  const g = { ...base[L], ...view.layout[L] };
+  const rect = (id: string) => {
+    const n = view.nodes.find((x) => x.id === id)!;
+    const [c, r] = n[L];
+    return { x: g.x(c), y: g.rows[r], w: g.w, h: g.ht };
+  };
+  const nodes = view.nodes.map((n) => ({ ...n, ...rect(n.id) }));
+
+  const containers = (view.containers ?? []).map((c) => {
+    const rs = c.members.map(rect);
+    const x0 = Math.min(...rs.map((r) => r.x)) - 16 * c.level;
+    const y0 = Math.min(...rs.map((r) => r.y)) - 28 * c.level;
+    const x1 = Math.max(...rs.map((r) => r.x + r.w)) + 16 * c.level;
+    const y1 = Math.max(...rs.map((r) => r.y + r.h)) + 16 * c.level;
+    return { ...c, x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+  });
+
+  const edges = view.edges.map((raw) => {
+    const e: ArchEdge & { id: string } = typeof raw === 'string' ? { id: raw, from: raw.split('>')[0], to: raw.split('>')[1] } : raw;
+    const a = rect(e.from);
+    const b = rect(e.to);
+    const off = e.off?.[L] ?? 0;
+    const route: Route = e.route?.[L] ?? (L === 'h' ? 'vhv' : 'hvh');
+    const gap = 4;
+    let d: string;
+    let label: { x: number; y: number } | undefined;
+    const via = e.via?.[L];
+    if (via !== undefined) {
+      if (L === 'h') {
+        d = `M${a.x + a.w / 2} ${a.y}V${via}H${b.x + b.w / 2}V${b.y - gap}`;
+        label = { x: (a.x + a.w / 2 + b.x + b.w / 2) / 2, y: via - 5 };
+      } else {
+        d = `M${a.x} ${a.y + a.h / 2}H${via}V${b.y - gap}`;
+      }
+    } else if (Math.abs(a.y - b.y) < 1) {
+      const y = a.y + a.h / 2 + off;
+      const [x1, x2] = a.x < b.x ? [a.x + a.w, b.x - gap] : [a.x, b.x + b.w + gap];
+      d = `M${x1} ${y}H${x2}`;
+      const left = Math.min(a.x + a.w, b.x + b.w);
+      label = { x: left + 62, y: y - 5 };
+    } else if (Math.abs(a.x - b.x) < 1) {
+      const x = a.x + a.w / 2 + off;
+      d = a.y < b.y ? `M${x} ${a.y + a.h}V${b.y - gap}` : `M${x} ${a.y}V${b.y + b.h + gap}`;
+    } else if (route === 'vhv') {
+      const down = b.y > a.y;
+      const y1 = down ? a.y + a.h : a.y;
+      const y2 = down ? b.y - gap : b.y + b.h + gap;
+      const mid = down ? (a.y + a.h + b.y) / 2 : (a.y + b.y + b.h) / 2;
+      d = `M${a.x + a.w / 2 + off} ${y1}V${mid}H${b.x + b.w / 2}V${y2}`;
+    } else {
+      const right = b.x > a.x;
+      const x1 = right ? a.x + a.w : a.x;
+      const x2 = right ? b.x - gap : b.x + b.w + gap;
+      const mid = right ? (a.x + a.w + b.x) / 2 : (a.x + b.x + b.w) / 2;
+      d = `M${x1} ${a.y + a.h / 2 + off}H${mid}V${b.y + b.h / 2}H${x2}`;
+    }
+    return { id: e.id, d, label: L === 'h' && e.label && label ? { ...label, text: e.label[lang] } : undefined };
+  });
+
+  const lanes = (view.lanes ?? []).map((lane, i) => {
+    const ns = nodes.filter((n) => n.lane === i);
+    return { title: (L === 'h' ? lane.title : lane.short)[lang], x: Math.min(...ns.map((n) => n.x)), y: Math.min(...ns.map((n) => n.y)) - 13 };
+  });
+  return { L, g, nodes, edges, containers, lanes };
+}
+
+const views = arch.views.map((view) => ({
+  id: view.id,
+  label: view.label[lang],
+  lanes: (view.lanes ?? []).map((l) => ({ title: l.short[lang], from: l.from })),
+  layouts: (['h', 'v'] as const).map((L) => build(view, L)),
+  steps: view.steps.map((s) => ({ nodes: s.nodes, edges: s.edges, containers: s.containers ?? [], caption: s.caption[lang] })),
+}));
+const first = views[0];
+/** `hidden` attribute for views other than the first (SVG attribute types don't include it). */
+const hiddenUnless = (shown: boolean): Record<string, unknown> => (shown ? {} : { hidden: true });
+---
+
+<figure id="architecture" class="arch card scroll-mt-24 p-5 sm:p-7" data-arch data-views={JSON.stringify(views.map((v) => ({ id: v.id, steps: v.steps })))} aria-label={tr('arch.title')}>
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <p class="eyebrow">{tr('arch.title')}</p>
+      <p class="mt-2 text-sm text-muted">{tr('arch.hint')}</p>
+    </div>
+    {
+      views.length > 1 && (
+        <div class="tabs" role="tablist" aria-label={tr('arch.title')}>
+          {views.map((v, k) => (
+            <button type="button" role="tab" class="tab" data-tab={k} aria-selected={k === 0}>
+              {v.label}
+            </button>
+          ))}
+        </div>
+      )
+    }
+  </div>
+
+  <div class="mt-6 flex min-h-8 flex-wrap items-center gap-2">
+    {
+      views.map((v, k) => (
+        <div class="contents" data-view={v.id} hidden={k !== 0}>
+          {v.lanes.map((lane) => (
+            <button type="button" class="lane-pill" data-goto={lane.from}>
+              {lane.title}
+            </button>
+          ))}
+        </div>
+      ))
+    }
+    <span class="flex-1"></span>
+    <div class="flex items-center gap-1.5">
+      <button type="button" class="ctrl" data-prev aria-label={tr('arch.prev')}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+      </button>
+      <button type="button" class="ctrl" data-play aria-label={tr('arch.pause')} data-label-play={tr('arch.play')} data-label-pause={tr('arch.pause')}>
+        <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"></path></svg>
+        <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5-10-6.5Z"></path></svg>
+      </button>
+      <button type="button" class="ctrl" data-next aria-label={tr('arch.next')}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+      </button>
+    </div>
+  </div>
+
+  {
+    views.map((v, k) =>
+      v.layouts.map(({ L, g, nodes, edges, containers, lanes }) => (
+        <svg
+          class:list={['diagram mt-5 w-full', L === 'h' ? 'hidden lg:block' : 'mx-auto max-w-sm lg:hidden']}
+          viewBox={`0 0 ${g.vw} ${g.vh}`}
+          data-view={v.id}
+          {...hiddenUnless(k === 0)}
+          role="img"
+          aria-label={`${v.label}. ${v.steps.map((s) => s.caption).join(' ')}`}
+        >
+          <defs>
+            <marker id={`arch-m-${v.id}-${L}`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M2 1L8 5L2 9" class="head" />
+            </marker>
+            <marker id={`arch-a-${v.id}-${L}`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M2 1L8 5L2 9" class="head on" />
+            </marker>
+          </defs>
+          {containers.map((c) => (
+            <g class="box-c" data-container={c.id}>
+              <rect x={c.x} y={c.y} width={c.w} height={c.h} rx="14" />
+              {c.logo && <Fragment set:html={techSvg(c.logo, `class="logo" x="${c.x + 10}" y="${c.y + 6}" width="14" height="14"`)} />}
+              <text class="c-title" x={c.x + (c.logo ? 30 : 12)} y={c.y + 13} dominant-baseline="central">
+                {c.title[lang]}
+              </text>
+            </g>
+          ))}
+          {lanes.map((l) => (
+            <text class:list={['lane', L]} x={l.x} y={l.y}>
+              {l.title}
+            </text>
+          ))}
+          {edges.map((e) => (
+            <g>
+              <path class="edge" d={e.d} data-edge={e.id} marker-end={`url(#arch-m-${v.id}-${L})`} data-m={`url(#arch-m-${v.id}-${L})`} data-a={`url(#arch-a-${v.id}-${L})`} />
+              {e.label && (
+                <text class="e-label" x={e.label.x} y={e.label.y} text-anchor="middle" data-edge-label={e.id}>
+                  {e.label.text}
+                </text>
+              )}
+            </g>
+          ))}
+          {nodes.map((n) => {
+            const cy = n.y + n.h / 2;
+            const lx = n.x + g.pad;
+            const ly = cy - g.logo / 2;
+            const tx = lx + g.logo + 10;
+            return (
+              <g
+                class:list={['node', n.zoom && 'zoomable']}
+                data-node={n.id}
+                data-zoom={n.zoom}
+                tabindex={n.zoom ? 0 : undefined}
+                role={n.zoom ? 'button' : undefined}
+                aria-label={n.zoom ? `${n.title[lang]} : ${n.subtitle[lang]}` : undefined}
+              >
+                <rect class="box" x={n.x} y={n.y} width={n.w} height={n.h} rx="12" />
+                {n.logo ? (
+                  <Fragment set:html={techSvg(n.logo, `class="logo" x="${lx}" y="${ly}" width="${g.logo}" height="${g.logo}"`)} />
+                ) : (
+                  <svg class="icon" x={lx} y={ly} width={g.logo} height={g.logo} viewBox="0 0 24 24" aria-hidden="true">
+                    <path d={icons[n.icon ?? 'doc']} />
+                  </svg>
+                )}
+                <text class="title" x={tx} y={cy - g.tf * 0.55} dominant-baseline="central" font-size={g.tf}>
+                  {n.title[lang]}
+                </text>
+                <text class="sub" x={tx} y={cy + g.sf * 0.85} dominant-baseline="central" font-size={g.sf}>
+                  {n.subtitle[lang]}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+      )),
+    )
+  }
+
+  <figcaption class="mt-5 flex min-h-[3.25rem] items-start gap-3 border-t border-line pt-4">
+    <span class="shrink-0 pt-0.5 font-mono text-xs text-accent"><span data-num>01</span><span class="text-muted">/<span data-total>{String(first.steps.length).padStart(2, '0')}</span></span></span>
+    <p class="text-[0.95rem] leading-relaxed text-ink" data-caption>{first.steps[0].caption}</p>
+  </figcaption>
+  {
+    views.map((v, k) => (
+      <div class="mt-3 flex gap-1" data-view={v.id} hidden={k !== 0}>
+        {v.steps.map((_, i) => (
+          <button type="button" class="seg" data-goto={i} aria-label={`${tr('arch.step')} ${i + 1}`} />
+        ))}
+      </div>
+    ))
+  }
+</figure>
+
+<style>
+  @reference '../styles/global.css';
+
+  .tabs {
+    @apply inline-flex shrink-0 self-start rounded-full border border-line bg-surface-2 p-1 sm:self-auto;
+  }
+  .tab {
+    @apply rounded-full px-3.5 py-1.5 text-sm font-medium text-muted transition-colors hover:text-ink;
+  }
+  .tab[aria-selected='true'] {
+    @apply bg-surface text-ink shadow-sm;
+  }
+  .lane-pill {
+    @apply rounded-full border border-line px-3 py-1 font-mono text-xs text-muted transition-colors hover:border-accent/60 hover:text-ink;
+  }
+  .lane-pill[aria-pressed='true'] {
+    @apply border-accent/50 bg-accent/10 text-accent;
+  }
+  .ctrl {
+    @apply grid size-8 place-items-center rounded-full border border-line text-muted transition-colors hover:border-accent hover:text-accent;
+  }
+  .ctrl svg {
+    @apply size-4;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .ctrl .i-play,
+  .arch.is-paused .ctrl .i-pause {
+    display: none;
+  }
+  .arch.is-paused .ctrl .i-play {
+    display: block;
+  }
+  .seg {
+    @apply h-1 flex-1 cursor-pointer rounded-full bg-line transition-colors;
+  }
+  .seg.is-done {
+    background: color-mix(in oklab, var(--accent) 45%, var(--line));
+  }
+  .seg.is-current {
+    @apply bg-accent;
+  }
+
+  /* Diagram */
+  .diagram .lane {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    fill: var(--muted);
+  }
+  .diagram .lane.v {
+    font-size: 10px;
+  }
+  .diagram .box-c rect {
+    fill: color-mix(in oklab, var(--surface-2) 45%, transparent);
+    stroke: var(--line);
+    stroke-width: 1;
+    stroke-dasharray: 5 4;
+    transition: stroke 0.25s;
+  }
+  .diagram .box-c.is-on rect {
+    stroke: var(--accent);
+  }
+  .diagram .c-title {
+    font-size: 11px;
+    font-weight: 600;
+    fill: var(--muted);
+    transition: fill 0.25s;
+  }
+  .diagram .box-c.is-on .c-title {
+    fill: var(--ink);
+  }
+  .diagram .e-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    fill: var(--muted);
+    transition: fill 0.25s;
+  }
+  .diagram .e-label.is-on {
+    fill: var(--accent);
+  }
+  .diagram .edge {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 1.5;
+    transition: stroke 0.25s;
+  }
+  .diagram .edge.is-done {
+    stroke: color-mix(in oklab, var(--accent) 40%, var(--line));
+  }
+  .diagram .edge.is-on {
+    stroke: var(--accent);
+    stroke-width: 2;
+    stroke-dasharray: 6 5;
+  }
+  .diagram .head {
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .diagram .head.on {
+    stroke: var(--accent);
+  }
+  .diagram .node {
+    transition: opacity 0.25s;
+  }
+  .diagram .box {
+    fill: var(--surface);
+    stroke: var(--line);
+    stroke-width: 1;
+    transition:
+      fill 0.25s,
+      stroke 0.25s;
+  }
+  .diagram .title {
+    fill: var(--ink);
+    font-weight: 600;
+  }
+  .diagram .sub {
+    fill: var(--muted);
+  }
+  .diagram .logo {
+    color: var(--ink);
+  }
+  .diagram .icon path {
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: stroke 0.25s;
+  }
+  /* Zoomable node: always invites a click. */
+  .diagram .zoomable {
+    cursor: pointer;
+    outline: none;
+  }
+  .diagram .zoomable .box {
+    stroke: color-mix(in oklab, var(--accent) 55%, var(--line));
+    stroke-dasharray: 4 3;
+  }
+  .diagram .zoomable .sub {
+    fill: var(--accent);
+  }
+  .diagram .zoomable:hover .box,
+  .diagram .zoomable:focus-visible .box {
+    fill: color-mix(in oklab, var(--accent) 12%, var(--surface));
+    stroke: var(--accent);
+    stroke-dasharray: none;
+  }
+  /* States, set by the script (without JS everything stays fully visible). */
+  .arch.is-ready .node:not(.is-on, .is-done, .zoomable) {
+    opacity: 0.5;
+  }
+  .diagram .node.is-done .box {
+    stroke: color-mix(in oklab, var(--accent) 35%, var(--line));
+  }
+  .diagram .node.is-on .box {
+    fill: color-mix(in oklab, var(--accent) 9%, var(--surface));
+    stroke: var(--accent);
+    stroke-width: 1.5;
+    stroke-dasharray: none;
+  }
+  .diagram .node.is-on .icon path {
+    stroke: var(--accent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .diagram .edge.is-on {
+      animation: arch-flow 0.45s linear infinite;
+    }
+  }
+  @keyframes arch-flow {
+    to {
+      stroke-dashoffset: -22;
+    }
+  }
+</style>
+
+<script>
+  const DELAY = 1300;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  type Step = { nodes: string[]; edges: string[]; containers: string[]; caption: string };
+
+  document.querySelectorAll<HTMLElement>('[data-arch]').forEach((root) => {
+    const views: { id: string; steps: Step[] }[] = JSON.parse(root.dataset.views ?? '[]');
+    const caption = root.querySelector<HTMLElement>('[data-caption]')!;
+    const num = root.querySelector<HTMLElement>('[data-num]')!;
+    const total = root.querySelector<HTMLElement>('[data-total]')!;
+    const tabs = root.querySelectorAll<HTMLElement>('[data-tab]');
+    const playBtn = root.querySelector<HTMLElement>('[data-play]')!;
+
+    let v = 0;
+    let i = 0;
+    let playing = !reduced;
+    let visible = false;
+    let timer: number | undefined;
+
+    const inView = <T extends Element>(sel: string) => root.querySelectorAll<T>(`[data-view="${views[v].id}"] ${sel}`);
+    const steps = () => views[v].steps;
+
+    function render() {
+      const s = steps();
+      const step = s[i];
+      const done = { nodes: new Set<string>(), edges: new Set<string>() };
+      s.slice(0, i).forEach((p) => {
+        p.nodes.forEach((n) => done.nodes.add(n));
+        p.edges.forEach((e) => done.edges.add(e));
+      });
+      inView<SVGGElement>('[data-node]').forEach((n) => {
+        const id = n.dataset.node!;
+        n.classList.toggle('is-on', step.nodes.includes(id));
+        n.classList.toggle('is-done', !step.nodes.includes(id) && done.nodes.has(id));
+      });
+      inView<SVGPathElement>('[data-edge]').forEach((e) => {
+        const id = e.dataset.edge!;
+        const on = step.edges.includes(id);
+        e.classList.toggle('is-on', on);
+        e.classList.toggle('is-done', !on && done.edges.has(id));
+        e.setAttribute('marker-end', (on ? e.dataset.a : e.dataset.m)!);
+      });
+      inView<SVGTextElement>('[data-edge-label]').forEach((t) => t.classList.toggle('is-on', step.edges.includes(t.dataset.edgeLabel!)));
+      inView<SVGGElement>('[data-container]').forEach((c) => c.classList.toggle('is-on', step.containers.includes(c.dataset.container!)));
+      caption.textContent = step.caption;
+      num.textContent = String(i + 1).padStart(2, '0');
+      total.textContent = String(s.length).padStart(2, '0');
+      inView<HTMLElement>('.seg').forEach((seg, k) => {
+        seg.classList.toggle('is-current', k === i);
+        seg.classList.toggle('is-done', k < i);
+      });
+      const pills = inView<HTMLElement>('.lane-pill');
+      let lane = 0;
+      pills.forEach((p, k) => {
+        if (Number(p.dataset.goto) <= i) lane = k;
+      });
+      pills.forEach((p, k) => p.setAttribute('aria-pressed', String(k === lane)));
+    }
+
+    function showView(k: number) {
+      v = k;
+      i = 0;
+      // toggleAttribute, not `.hidden`: the property doesn't exist on SVG elements.
+      root.querySelectorAll<HTMLElement | SVGElement>('[data-view]').forEach((el) => el.toggleAttribute('hidden', el.dataset.view !== views[v].id));
+      tabs.forEach((t, n) => t.setAttribute('aria-selected', String(n === v)));
+      render();
+    }
+
+    function schedule() {
+      window.clearTimeout(timer);
+      if (!playing || !visible) return;
+      const last = i === steps().length - 1;
+      timer = window.setTimeout(
+        () => {
+          i = (i + 1) % steps().length;
+          render();
+          schedule();
+        },
+        last ? DELAY * 2 : DELAY,
+      );
+    }
+
+    function setPlaying(p: boolean) {
+      playing = p;
+      root.classList.toggle('is-paused', !p);
+      playBtn.setAttribute('aria-label', (p ? playBtn.dataset.labelPause : playBtn.dataset.labelPlay)!);
+      schedule();
+    }
+
+    function go(k: number) {
+      i = (k + steps().length) % steps().length;
+      render();
+      setPlaying(false); // manual navigation pauses the autoplay
+    }
+
+    root.querySelectorAll<HTMLElement>('[data-goto]').forEach((b) => b.addEventListener('click', () => go(Number(b.dataset.goto))));
+    root.querySelector('[data-prev]')!.addEventListener('click', () => go(i - 1));
+    root.querySelector('[data-next]')!.addEventListener('click', () => go(i + 1));
+    playBtn.addEventListener('click', () => {
+      if (!playing && i === steps().length - 1) i = 0;
+      render();
+      setPlaying(!playing);
+    });
+    tabs.forEach((t) =>
+      t.addEventListener('click', () => {
+        showView(Number(t.dataset.tab));
+        schedule();
+      }),
+    );
+    // Zoomable nodes open another view (e.g. "RAG pipeline" in the overview).
+    root.querySelectorAll<SVGGElement>('[data-zoom]').forEach((n) => {
+      const open = () => {
+        const k = views.findIndex((x) => x.id === n.dataset.zoom);
+        if (k < 0) return;
+        showView(k);
+        setPlaying(true);
+      };
+      n.addEventListener('click', open);
+      n.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          open();
+        }
+      });
+    });
+
+    // Only animate while the diagram is on screen.
+    new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        schedule();
+      },
+      { threshold: 0.35 },
+    ).observe(root);
+
+    root.classList.add('is-ready');
+    render();
+    setPlaying(playing);
+  });
+</script>

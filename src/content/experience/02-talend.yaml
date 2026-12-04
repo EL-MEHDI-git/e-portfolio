@@ -11,6 +11,7 @@ highlights:
   - title:
       fr: Développement d'un chatbot basé sur les LLM
       en: LLM-based chatbot
+    project: talend-llm-chatbot
     description:
       fr: Extraction et prétraitement des données, création d'une base vectorielle avec ChromaDB, configuration de LangChain et des prompts, intégration avec Streamlit, conteneurisation avec Docker et déploiement sur AWS via CI/CD.
       en: Data extraction and preprocessing, ChromaDB vector store, LangChain and prompt configuration, Streamlit integration, Docker containerisation and deployment to AWS through CI/CD.
