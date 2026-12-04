@@ -3,7 +3,7 @@ title: Agentic architecture for customer relations
 summary: A LangGraph multi-agent system that classifies customer requests, routes them to the specialised agent and runs a workflow tailored to each business domain.
 context: Caisse de Dépôt et de Gestion
 period: 2025 – Present
-tags: [LangGraph, LLMs, XLM-RoBERTa, FastAPI, WebSocket, vLLM, Langfuse, Docker]
+tags: [LangGraph, LLMs, Qwen, MCP, XLM-RoBERTa, FastAPI, WebSocket, vLLM, Langfuse, Docker]
 featured: true
 order: 1
 ---

@@ -3,7 +3,7 @@ title: Architecture agentique pour la relation client
 summary: Système multi-agents avec LangGraph qui classifie les demandes clients, les route vers l'agent spécialisé et applique un workflow adapté à chaque domaine métier.
 context: Caisse de Dépôt et de Gestion
 period: 2025 – Présent
-tags: [LangGraph, LLMs, XLM-RoBERTa, FastAPI, WebSocket, vLLM, Langfuse, Docker]
+tags: [LangGraph, LLMs, Qwen, MCP, XLM-RoBERTa, FastAPI, WebSocket, vLLM, Langfuse, Docker]
 featured: true
 order: 1
 ---

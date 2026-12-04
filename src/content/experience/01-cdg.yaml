@@ -10,6 +10,7 @@ highlights:
   - title:
       fr: Conception d'une architecture agentique pour la relation client
       en: Agentic architecture for customer relations
+    project: agentic-relation-client
     description:
       fr: Développement d'un système multi-agents avec LangGraph, intégrant la classification des demandes, leur routage vers l'agent spécialisé et des workflows adaptés à chaque domaine métier.
       en: Built a multi-agent system with LangGraph that classifies requests, routes them to the specialised agent and runs workflows tailored to each business domain.
