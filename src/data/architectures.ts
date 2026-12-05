@@ -44,6 +44,18 @@ export interface ArchNode {
   zoom?: string;
   h: [number, number];
   v: [number, number];
+  /** Custom [width, height] per layout (default: the layout's node size), e.g. for a record card. */
+  size?: { h?: [number, number]; v?: [number, number] };
+  /** Turns the node into a record card: one row per field, whose status pill changes with the steps. */
+  fields?: ArchField[];
+}
+
+export type FieldTone = 'ok' | 'calc' | 'warn';
+
+export interface ArchField {
+  label: L10n;
+  /** Status from step `at` (index in the view's steps) onwards; before the first one the row shows "…". */
+  states: { at: number; tone: FieldTone; text: L10n }[];
 }
 
 export interface ArchEdge {
@@ -94,7 +106,9 @@ export interface ArchView {
   label: L10n;
   layout: { h: LayoutSpec; v: LayoutSpec };
   /** Phases; `from` = index of the phase's first step. */
-  lanes?: { title: L10n; short: L10n; from: number }[];
+  lanes?: { title: L10n; short: L10n; from: number; /** Label position [x, y] per layout (default: above the lane's first node). */ pos?: { h?: [number, number]; v?: [number, number] } }[];
+  /** Draw the lane labels inside the diagram, per layout (default true; the lane pills above always show). */
+  laneLabels?: { h?: boolean; v?: boolean };
   containers?: ArchContainer[];
   nodes: ArchNode[];
   edges: (string | (ArchEdge & { id: string }))[];
@@ -520,6 +534,219 @@ export const architectures: Record<string, Architecture> = {
             caption: {
               fr: 'La réponse est renvoyée ; chaque étape est tracée dans Langfuse.',
               en: 'The answer is sent back; every step is traced in Langfuse.',
+            },
+          },
+        ],
+      },
+    ],
+  },
+
+  // Source: El Mehdi's description of DAAMSAKAN. Confidential by design: no document types, no detailed
+  // field list, no names of the authorities or internal systems; only generic fields and checks.
+  daamsakan: {
+    views: [
+      {
+        id: 'overview',
+        label: { fr: "Vue d'ensemble", en: 'Overview' },
+        layout: {
+          h: { rows: [70, 200], vh: 290 },
+          v: { rows: [34, 146, 222, 334], vh: 404 },
+        },
+        containers: [{ id: 'auto', title: { fr: 'Automatisé', en: 'Automated' }, members: ['daam', 'table'], level: 1 }],
+        nodes: [
+          { id: 'batch', icon: 'docs', title: { fr: 'Lot de demandes', en: 'Batch of requests' }, subtitle: { fr: 'Chaque jour', en: 'Every day' }, h: [0, 0], v: [0.5, 0] },
+          { id: 'daam', icon: 'zoom', zoom: 'detail', title: { fr: 'Pipeline IA', en: 'AI pipeline' }, subtitle: { fr: 'Voir le détail →', en: 'See the details →' }, h: [1.4, 0], v: [0.5, 1] },
+          { id: 'table', icon: 'server', title: { fr: 'Table de suivi', en: 'Tracking table' }, subtitle: { fr: 'Trouvé / manquant', en: 'Found / missing' }, h: [2.7, 0], v: [0.5, 2] },
+          { id: 'next', icon: 'send', title: { fr: 'Étape suivante', en: 'Next step' }, subtitle: { fr: 'Statut mis à jour', en: 'Status updated' }, h: [4.05, 0], v: [0, 3] },
+          { id: 'review', icon: 'user', title: { fr: 'Revue humaine', en: 'Human review' }, subtitle: { fr: 'Champs manquants', en: 'Missing fields only' }, h: [2.7, 1], v: [1, 3] },
+        ],
+        edges: [
+          { id: 'trigger', from: 'batch', to: 'daam', label: { fr: 'Déclenche', en: 'Triggers' } },
+          { id: 'record', from: 'daam', to: 'table', label: { fr: 'Fiche', en: 'Record' } },
+          { id: 'status', from: 'table', to: 'next', label: { fr: 'Statut', en: 'Status' }, route: { v: 'vhv' } },
+          { id: 'missing', from: 'table', to: 'review', route: { v: 'vhv' } },
+        ],
+        steps: [
+          {
+            nodes: ['batch'],
+            edges: [],
+            caption: {
+              fr: 'Chaque jour, un grand volume de demandes arrive par lots ; chaque demande contient 3 documents scannés.',
+              en: 'Every day, a large volume of requests arrives in batches; each request contains 3 scanned documents.',
+            },
+          },
+          {
+            nodes: ['daam'],
+            edges: ['trigger'],
+            containers: ['auto'],
+            caption: {
+              fr: "L'arrivée d'un lot déclenche automatiquement le pipeline IA, au tout début du processus : lecture des documents (OCR) et extraction des informations par des modèles à base d'attention. Cliquez dessus pour le détail.",
+              en: 'A new batch automatically triggers the AI pipeline, at the very start of the process: reading the documents (OCR) and extracting the information with attention-based models. Click it for the details.',
+            },
+          },
+          {
+            nodes: ['table'],
+            edges: ['record'],
+            containers: ['auto'],
+            caption: {
+              fr: 'Les informations extraites et contrôlées sont enregistrées dans la table de suivi, chaque champ marqué trouvé ou manquant.',
+              en: 'The extracted and checked information is stored in the tracking table, with each field marked found or missing.',
+            },
+          },
+          {
+            nodes: ['next'],
+            edges: ['status'],
+            caption: {
+              fr: 'Le statut de la demande est mis à jour, et elle passe à l’étape suivante du processus.',
+              en: "The request's status is updated, and it moves on to the next step of the process.",
+            },
+          },
+          {
+            nodes: ['review'],
+            edges: ['missing'],
+            caption: {
+              fr: 'La personne en charge ne vérifie que les champs manquants, au lieu de lire tous les documents.',
+              en: 'The person in charge only checks the missing fields, instead of reading every document.',
+            },
+          },
+        ],
+      },
+      {
+        id: 'detail',
+        label: { fr: "Traitement d'une demande", en: 'Processing a request' },
+        layout: {
+          h: { rows: [40, 112, 184, 290], vh: 372, w: 156, x0: 20, step: 190 },
+          v: { rows: [34, 120, 206, 292, 534, 620], vh: 690 },
+        },
+        lanes: [
+          { title: { fr: 'Lecture · OCR', en: 'Reading · OCR' }, short: { fr: '1 · Lecture', en: '1 · Reading' }, from: 0 },
+          { title: { fr: 'Extraction · NER + QA', en: 'Extraction · NER + QA' }, short: { fr: '2 · Extraction', en: '2 · Extraction' }, from: 2 },
+          { title: { fr: 'Contrôles & suivi', en: 'Checks & tracking' }, short: { fr: '3 · Contrôles', en: '3 · Checks' }, from: 4, pos: { h: [827.5, 27] } },
+        ],
+        laneLabels: { v: false },
+        nodes: [
+          { id: 'docs', lane: 0, icon: 'docs', title: { fr: 'Demande', en: 'Request' }, subtitle: { fr: '3 docs scannés', en: '3 scanned docs' }, h: [0, 1], v: [0.5, 0] },
+          { id: 'tess', lane: 0, icon: 'scan', title: { fr: 'Tesseract', en: 'Tesseract' }, subtitle: { fr: 'OCR · français', en: 'OCR · French' }, h: [1, 0], v: [0, 1] },
+          { id: 'paddle', lane: 0, icon: 'scan', title: { fr: 'PaddleOCR', en: 'PaddleOCR' }, subtitle: { fr: 'OCR · arabe', en: 'OCR · Arabic' }, h: [1, 2], v: [1, 1] },
+          { id: 'cam', lane: 1, icon: 'cpu', title: { fr: 'CamemBERT', en: 'CamemBERT' }, subtitle: { fr: 'NER + QA · FR', en: 'NER + QA · FR' }, h: [2, 0], v: [0, 2] },
+          { id: 'mbert', lane: 1, icon: 'cpu', title: { fr: 'mBERT', en: 'mBERT' }, subtitle: { fr: 'NER + QA · AR', en: 'NER + QA · AR' }, h: [2, 2], v: [1, 2] },
+          {
+            id: 'card',
+            lane: 1,
+            icon: 'tag',
+            title: { fr: 'Fiche extraite', en: 'Extracted record' },
+            subtitle: { fr: 'Une par demande', en: 'One per request' },
+            h: [3, 0],
+            v: [1 / 7, 3],
+            size: { h: [200, 204], v: [300, 204] },
+            fields: [
+              {
+                label: { fr: 'Nom', en: 'Name' },
+                states: [
+                  { at: 3, tone: 'ok', text: { fr: '✓ trouvé', en: '✓ found' } },
+                  { at: 4, tone: 'ok', text: { fr: '✓ concorde', en: '✓ matches' } },
+                ],
+              },
+              {
+                label: { fr: 'CIN', en: 'CIN' },
+                states: [
+                  { at: 3, tone: 'ok', text: { fr: '✓ trouvé', en: '✓ found' } },
+                  { at: 4, tone: 'ok', text: { fr: '✓ conforme', en: '✓ compliant' } },
+                ],
+              },
+              {
+                label: { fr: 'Bien immobilier', en: 'Property' },
+                states: [
+                  { at: 3, tone: 'ok', text: { fr: '✓ trouvé', en: '✓ found' } },
+                  { at: 4, tone: 'ok', text: { fr: '✓ concorde', en: '✓ matches' } },
+                ],
+              },
+              {
+                label: { fr: 'Date', en: 'Date' },
+                states: [
+                  { at: 3, tone: 'ok', text: { fr: '✓ trouvé', en: '✓ found' } },
+                  { at: 4, tone: 'calc', text: { fr: '→ délai calculé', en: '→ delay computed' } },
+                ],
+              },
+              {
+                label: { fr: 'Autre info', en: 'Other field' },
+                states: [
+                  { at: 3, tone: 'warn', text: { fr: '✗ manquant', en: '✗ missing' } },
+                  { at: 6, tone: 'warn', text: { fr: '→ revue humaine', en: '→ human review' } },
+                ],
+              },
+            ],
+          },
+          { id: 'checks', lane: 2, icon: 'shield', title: { fr: 'Contrôles', en: 'Checks' }, subtitle: { fr: '3 vérifications', en: '3 checks' }, h: [4.25, 1], v: [0.5, 4] },
+          { id: 'table', lane: 2, icon: 'server', title: { fr: 'Table de suivi', en: 'Tracking table' }, subtitle: { fr: 'Statut mis à jour', en: 'Status updated' }, h: [4.25, 3], v: [0, 5] },
+          { id: 'review', lane: 2, icon: 'user', title: { fr: 'Revue humaine', en: 'Human review' }, subtitle: { fr: 'Champs manquants', en: 'Missing fields only' }, h: [3, 3], v: [1, 5], size: { h: [200, 60] } },
+        ],
+        edges: [
+          { id: 'docs>tess', from: 'docs', to: 'tess', route: { h: 'hvh', v: 'vhv' } },
+          { id: 'docs>paddle', from: 'docs', to: 'paddle', route: { h: 'hvh', v: 'vhv' } },
+          'tess>cam',
+          'paddle>mbert',
+          { id: 'cam>card', from: 'cam', to: 'card', route: { h: 'hvh', v: 'vhv' } },
+          { id: 'mbert>card', from: 'mbert', to: 'card', route: { h: 'hvh', v: 'vhv' } },
+          'card>checks',
+          { id: 'checks>table', from: 'checks', to: 'table', route: { v: 'vhv' } },
+          'table>review',
+        ],
+        steps: [
+          {
+            nodes: ['docs'],
+            edges: [],
+            caption: {
+              fr: 'Une demande arrive avec 3 documents scannés, en français ou en arabe.',
+              en: 'A request comes in with 3 scanned documents, in French or Arabic.',
+            },
+          },
+          {
+            nodes: ['tess', 'paddle'],
+            edges: ['docs>tess', 'docs>paddle'],
+            caption: {
+              fr: "L'OCR transforme les scans en texte, avec le bon moteur pour chaque langue : Tesseract pour le français, PaddleOCR pour l'arabe.",
+              en: 'OCR turns the scans into text, with the right engine for each language: Tesseract for French, PaddleOCR for Arabic.',
+            },
+          },
+          {
+            nodes: ['cam', 'mbert'],
+            edges: ['tess>cam', 'paddle>mbert'],
+            caption: {
+              fr: "Des modèles encodeurs fine-tunés sur la NER et le question answering extraient les informations : CamemBERT pour le français, mBERT pour l'arabe.",
+              en: 'Encoder models fine-tuned on NER and question answering extract the information: CamemBERT for French, mBERT for Arabic.',
+            },
+          },
+          {
+            nodes: ['card'],
+            edges: ['cam>card', 'mbert>card'],
+            caption: {
+              fr: 'Les informations extraites remplissent la fiche de la demande : chaque champ est marqué trouvé ou manquant.',
+              en: "The extracted information fills in the request's record: each field is marked found or missing.",
+            },
+          },
+          {
+            nodes: ['checks', 'card'],
+            edges: ['card>checks'],
+            caption: {
+              fr: 'Contrôles : comparaison avec les données de référence, conformité de la CIN et calcul du délai de traitement à partir de la date.',
+              en: 'Checks: comparison with reference data, CIN compliance, and the processing time computed from the date.',
+            },
+          },
+          {
+            nodes: ['table'],
+            edges: ['checks>table'],
+            caption: {
+              fr: "Les résultats sont enregistrés dans la table de suivi, et la demande passe à l'étape suivante du processus.",
+              en: 'The results are stored in the tracking table, and the request moves on to the next step of the process.',
+            },
+          },
+          {
+            nodes: ['review', 'card'],
+            edges: ['table>review'],
+            caption: {
+              fr: "Seuls les champs manquants partent en revue humaine : plus besoin de relire tous les documents.",
+              en: 'Only the missing fields go to human review: nobody has to read every document anymore.',
             },
           },
         ],

@@ -15,6 +15,7 @@
   --line: #e3e3df;
   --accent: #0d8f80;
   --accent-2: #6d4ae0;
+  --warn: #c2570c;
   --glow: rgb(13 143 128 / 0.12);
 }
 
@@ -27,6 +28,7 @@
   --line: #22262f;
   --accent: #3ee0c8;
   --accent-2: #9d85ff;
+  --warn: #fb9a4b;
   --glow: rgb(62 224 200 / 0.14);
 }
 
@@ -41,6 +43,7 @@
   --color-line: var(--line);
   --color-accent: var(--accent);
   --color-accent-2: var(--accent-2);
+  --color-warn: var(--warn);
 }
 
 @layer base {

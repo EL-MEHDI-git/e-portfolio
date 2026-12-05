@@ -35,6 +35,7 @@ highlights:
   - title:
       fr: Automatisation du contrôle des dossiers – DAAMSAKAN
       en: Automated file review – DAAMSAKAN
+    project: daamsakan
     description:
       fr: Développement d'une chaîne de traitement documentaire combinant OCR et fine-tuning de modèles mBERT/CamemBERT pour l'extraction d'informations via le question answering et la reconnaissance d'entités nommées (NER). Vérification de la validité et de la conformité des informations extraites avant leur intégration dans une table centralisée de suivi des projets.
       en: Built a document-processing pipeline combining OCR and fine-tuned mBERT/CamemBERT models to extract information through question answering and named entity recognition (NER). Validated the extracted information for accuracy and compliance before loading it into a central project-tracking table.
