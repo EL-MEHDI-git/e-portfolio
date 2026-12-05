@@ -22,14 +22,14 @@ export const profile = {
     fr: 'Je conçois et déploie des systèmes d’IA : agents LLM, RAG et NLP, du fine-tuning des modèles jusqu’à la production.',
     en: 'I design and deploy AI systems: LLM agents, RAG and NLP, from model fine-tuning all the way to production.',
   },
-  // DRAFT, summarised from the CV; to be validated / rewritten by El Mehdi.
+  // Approved by El Mehdi.
   about: {
     fr: [
-      'Ingénieur IA et Machine Learning, diplômé de l’École des Sciences de l’Information (Rabat) et d’un Master 2 en Machine Learning à l’Université Paris Cité.',
+      'Ingénieur IA et Machine Learning, titulaire d’un diplôme d’ingénieur d’État en ingénierie des données et connaissances et d’un Master 2 en Machine Learning pour la Science des Données à l’Université Paris Cité.',
       'Aujourd’hui à la Caisse de Dépôt et de Gestion, je conçois des architectures multi-agents avec LangGraph, des chatbots RAG et des chaînes de traitement documentaire, et je les mets en production avec FastAPI, vLLM, Langfuse et Docker.',
     ],
     en: [
-      'AI and Machine Learning engineer, with a state engineering degree from the École des Sciences de l’Information (Rabat) and a Master’s in Machine Learning from Université Paris Cité.',
+      'AI and Machine Learning engineer, holding a State Engineering Degree in Data and Knowledge Engineering and a Master’s degree (M2) in Machine Learning for Data Science from Université Paris Cité.',
       'Currently at Caisse de Dépôt et de Gestion, I design multi-agent architectures with LangGraph, RAG chatbots and document-processing pipelines, and take them to production with FastAPI, vLLM, Langfuse and Docker.',
     ],
   },
